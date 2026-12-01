@@ -1,0 +1,35 @@
+titulo: Lomo de cerdo al horno
+tipo: salado
+veggie: false
+tiempo_min: 65
+tiempo_nota: 15 min de preparación + 50 min de cocción (más el marinado, si hay tiempo). Los tiempos son para una pieza de 1 kg.
+dificultad: Fácil
+porciones: 5
+unidad: porciones
+escalar_por:
+  label: Peso del lomo
+  base: 1000
+  paso: 100
+nota: Ideal para una comida familiar o para invitados. Acompañar con puré de papas, ensalada o verduras asadas.
+ingredientes:
+  - items:
+      - 1000 g de lomo de cerdo, en una pieza
+      - 2 dientes de ajo, picados
+      - 1 cda. de mostaza (tipo Dijon si es posible)
+      - 1 cdita. de pimentón dulce
+      - Hierbas aromáticas a gusto (tomillo, romero)
+      - Sal y pimienta negra recién molida
+      - 3 cdas. de aceite de oliva
+      - 1/2 vaso de vino blanco
+      - 1/2 vaso de caldo de verduras
+      - 1 cda. de almidón de maíz (opcional, para espesar la salsa)
+pasos:
+  - items:
+      - Preparar el adobo. En un bol pequeño, mezclar el ajo, la mostaza, el pimentón, las hierbas, sal, pimienta y dos cucharadas del aceite de oliva.
+      - Marinar el lomo. Untar toda la pieza con la mezcla, cubriendo bien todos los lados. Si es posible, dejarlo en la heladera al menos 30 minutos (o varias horas para más sabor).
+      - Sellar la carne. Calentar el aceite restante en una sartén grande a fuego fuerte y dorar el lomo por todos sus lados hasta que se forme una costra, unos 7–10 minutos.
+      - Precalentar el horno a 180 °C. Pasar el lomo a una fuente y verter el vino y el caldo en la base.
+      - Hornear 30–40 minutos. A mitad de cocción, bañar el lomo con los jugos de la fuente para que no se seque.
+      - Reposo. Retirar del horno, cubrir holgadamente con papel de aluminio y dejar reposar 10–15 minutos antes de cortar, así los jugos se asientan y la carne queda tierna.
+      - Opcional, si la salsa queda muy líquida, disolver el almidón en un poco de agua fría y llevarlo al fuego con la base de cocción.
+      - Cortar en rodajas de 1 cm y servir con los jugos por encima.

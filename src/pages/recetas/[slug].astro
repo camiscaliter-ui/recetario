@@ -7,9 +7,13 @@ export function getStaticPaths() {
 }
 const { r } = Astro.props;
 const multi = r.versiones.length > 1;
+const peso = r.escalar_por || null;
+const fmtPeso = (g) => (g >= 1000 ? `${String(Math.round(g / 100) / 10).replace('.', ',')} kg` : `${g} g`);
+const baseVal = peso ? peso.base : r.porciones;
+const stepVal = peso ? peso.paso || 100 : r.porciones >= 10 ? 5 : 1;
 ---
 <Base title={`${r.titulo} · Recetario`}>
-  <main class="wrap page" data-base={r.porciones}>
+  <main class="wrap page" data-base={baseVal} data-step={stepVal} data-modo={peso ? "peso" : "porciones"} data-porc={r.porciones}>
     <a href="/" class="mono back">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>Recetas
     </a>
@@ -62,12 +66,14 @@ const multi = r.versiones.length > 1;
 
         <div class="porciones">
           <div>
-            <span class="mono label strong">{r.unidad === 'porciones' ? 'Porciones' : r.unidad.charAt(0).toUpperCase() + r.unidad.slice(1)}</span>
-            <span class="mono label muted">Original: {r.porciones}</span>
+            <span class="mono label strong">{peso ? peso.label : r.unidad === 'porciones' ? 'Porciones' : r.unidad.charAt(0).toUpperCase() + r.unidad.slice(1)}</span>
+            {peso
+              ? <span class="mono label muted">Rinde <span id="rinde">{r.porciones}</span> porciones aprox.</span>
+              : <span class="mono label muted">Original: {r.porciones}</span>}
           </div>
           <div class="stepper">
             <button type="button" id="menos" class="step-btn" aria-label="Menos">−</button>
-            <span id="porc" class="display num" aria-live="polite">{r.porciones}</span>
+            <span id="porc" class={`display num${peso ? ' num-peso' : ''}`} aria-live="polite">{peso ? fmtPeso(peso.base) : r.porciones}</span>
             <button type="button" id="mas" class="step-btn" aria-label="Más">+</button>
           </div>
         </div>
@@ -161,6 +167,7 @@ const multi = r.versiones.length > 1;
   .stepper { display: flex; align-items: center; gap: 12px; }
   .step-btn { width: 44px; height: 44px; border: 1.5px solid var(--red); border-radius: 999px; background: transparent; color: var(--red); font: 500 20px var(--mono); cursor: pointer; }
   .num { min-width: 40px; text-align: center; font-size: 34px; }
+  .num-peso { min-width: 92px; font-size: 28px; white-space: nowrap; }
   .version { display: flex; flex-direction: column; gap: 28px; }
   .version[hidden] { display: none; }
   .h2 { margin: 0 0 6px; font-size: 36px; color: var(--red); }
@@ -178,6 +185,11 @@ const multi = r.versiones.length > 1;
 <script>
   const page = document.querySelector('.page');
   const base = Number(page.dataset.base);
+  const step = Number(page.dataset.step);
+  const modoPeso = page.dataset.modo === 'peso';
+  const porcBase = Number(page.dataset.porc);
+  const rindeEl = document.getElementById('rinde');
+  const fmtPeso = (g) => (g >= 1000 ? `${String(Math.round(g / 100) / 10).replace('.', ',')} kg` : `${g} g`);
   let porc = base;
   const porcEl = document.getElementById('porc');
 
@@ -193,13 +205,14 @@ const multi = r.versiones.length > 1;
     return Number(s.replace(',', '.'));
   };
   const fmt = (v, metric, medida) => {
-    if (!metric && !medida) return v < 1 ? frac(v) : String(Math.max(1, Math.round(v)));
+    if (!metric && !medida) return String(Math.max(1, Math.round(v)));
     if (metric) {
       if (v >= 1000 && metric === 'g') return String(Math.round(v / 50) * 50);
       return String(v >= 20 ? Math.round(v / 5) * 5 : Math.round(v * 10) / 10).replace('.', ',');
     }
-    return v < 4 ? frac(v) : String(Math.round(v));
+    return v < 10 ? frac(v) : String(Math.round(v));
   };
+  const SING = { dientes: 'diente', huevos: 'huevo', cebollas: 'cebolla', latas: 'lata', papas: 'papa', bananas: 'banana', tazas: 'taza', zanahorias: 'zanahoria', limones: 'limón' };
   // "2 y 1/4 tazas…", "1/2 taza…", "200 g…", "4 o 5 huevos", "1,2 kg…"
   const RE = /^(\d+\/\d+|\d+(?:[.,]\d+)?)(?:\s+y\s+(\d+\/\d+))?(?:\s+o\s+(\d+))?(\s+(?:g|kg|ml|l)\b)?/;
   function scale(text, f) {
@@ -211,16 +224,18 @@ const multi = r.versiones.length > 1;
     const medida = /^\s*(tazas?|cdas?\.?|cditas?\.?|cucharad)/i.test(text.slice(m[0].length)) || m[1].includes('/') || !!m[2];
     let out = fmt(v * f, metric, medida);
     if (m[3]) out += ` o ${fmt(Number(m[3]) * f, metric, medida)}`;
-    return out + (m[4] || '') + text.slice(m[0].length);
+    let rest = text.slice(m[0].length);
+    if (out === '1' && !m[3]) rest = rest.replace(/^(\s+)(\S+)/, (s, sp, w) => sp + (SING[w] || w));
+    return out + (m[4] || '') + rest;
   }
   function render() {
-    porcEl.textContent = porc;
     const f = porc / base;
+    porcEl.textContent = modoPeso ? fmtPeso(porc) : porc;
+    if (rindeEl) rindeEl.textContent = String(Math.max(1, Math.round(porcBase * f)));
     document.querySelectorAll('.qty').forEach((el) => { el.textContent = scale(el.dataset.base, f); });
   }
-  const step = base >= 10 ? 5 : 1;
   document.getElementById('menos').addEventListener('click', () => { porc = Math.max(step, porc - step); render(); });
-  document.getElementById('mas').addEventListener('click', () => { porc = Math.min(base * 6, porc + step); render(); });
+  document.getElementById('mas').addEventListener('click', () => { porc = Math.min(base * (modoPeso ? 4 : 6), porc + step); render(); });
 
   document.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('.seg-btn').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
